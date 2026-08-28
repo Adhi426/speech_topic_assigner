@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speech Topic Assigner | Reel Spinner</title>
+  <meta name="description" content="Dynamic Team Speech Topic Assigner with 3D Reel Scrolling Animation, Timer & Audio FX">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas overlay for celebration confetti -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header Navigation -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-microphone-lines"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Speech<span>Spark</span></h1>
+          <span class="tagline">Team Topic Assigner</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="historyBtn" class="btn btn-secondary" title="View Topic History">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>History</span>
+        </button>
+        <button id="teamsModalBtn" class="btn btn-secondary" title="Manage Teams">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Teams</span>
+        </button>
+        <button id="customTopicsBtn" class="btn btn-secondary" title="Custom Topics">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Topics</span>
+        </button>
+        <button id="soundToggleBtn" class="btn btn-icon" title="Toggle Sound FX">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Left Sidebar / Team & Filters -->
+      <aside class="sidebar-panel glass-card">
+        <div class="panel-section">
+          <div class="section-title">
+            <i class="fa-solid fa-people-group"></i>
+            <h2>Select Team</h2>
+          </div>
+          <div class="team-selector-wrapper">
+            <select id="teamSelect" class="custom-select">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          
+          <div id="activeTeamBadge" class="active-team-badge">
+            <div class="team-avatar" id="teamAvatar"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="team-info">
+              <h3 id="teamNameDisplay">Team Alpha</h3>
+              <p id="teamStatsDisplay">0 topics assigned</p>
+            </div>
+            <button id="addQuickTeamBtn" class="btn-icon-small" title="Quick Add Team">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title">
+            <i class="fa-solid fa-sliders"></i>
+            <h2>Filters & Difficulty</h2>
+          </div>
+          
+          <div class="filter-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter" class="custom-select">
+              <option value="ALL">🌟 All Categories</option>
+              <option value="tech">💻 Technology & AI</option>
+              <option value="debate">🗣️ Debate & Ethics</option>
+              <option value="business">💼 Business & Leadership</option>
+              <option value="creative">🎨 Creative & Storytelling</option>
+              <option value="fun">🎉 Fun & Impromptu</option>
+              <option value="custom">✏️ Custom Topics Only</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="difficultyFilter">Difficulty</label>
+            <select id="difficultyFilter" class="custom-select">
+              <option value="ALL">⚡ Any Difficulty</option>
+              <option value="Easy">🟢 Easy (Warm-up)</option>
+              <option value="Medium">🟡 Medium (Standard)</option>
+              <option value="Hard">🔴 Hard (Advanced)</option>
+              <option value="Lightning">⚡ Lightning Round</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Team History Widget -->
+        <div class="panel-section history-widget">
+          <div class="section-title">
+            <i class="fa-solid fa-list-ul"></i>
+            <h2>Recent Assignments</h2>
+          </div>
+          <div id="recentHistoryList" class="history-mini-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Reel Slot Machine & Main Action -->
+      <section class="reel-section glass-card">
+        <div class="reel-header">
+          <div class="reel-badge">
+            <span class="pulse-dot"></span> Ready to Spin
+          </div>
+          <p class="reel-hint">Touch <strong>ASSIGN TOPIC</strong> to spin the speech reel for <span id="currentTeamHint" class="team-highlight">Team Alpha</span></p>
+        </div>
+
+        <!-- 3D Reel Slot Viewport -->
+        <div class="slot-machine-container">
+          <div class="slot-frame">
+            <div class="slot-shadow-top"></div>
+            <div class="slot-pointer left"><i class="fa-solid fa-caret-right"></i></div>
+            <div class="slot-pointer right"><i class="fa-solid fa-caret-left"></i></div>
+            
+            <div id="slotReelViewport" class="slot-viewport">
+              <div id="slotReelStrip" class="slot-strip">
+                <!-- Dynamically populated slot cards -->
+                <div class="slot-card placeholder">
+                  <i class="fa-solid fa-dharmachakra fa-spin spinner-icon"></i>
+                  <span>Press ASSIGN to Roll Topic</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="slot-shadow-bottom"></div>
+          </div>
+        </div>
+
+        <!-- Big Assign Action Controls -->
+        <div class="action-controls">
+          <button id="assignTopicBtn" class="btn btn-assign">
+            <div class="btn-ripple"></div>
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>ASSIGN TOPIC</span>
+            <small class="key-shortcut">Press Space</small>
+          </button>
+        </div>
+
+        <!-- Winning Topic Result Box -->
+        <div id="winningResultBox" class="result-card hidden">
+          <div class="result-header">
+            <span class="winner-tag"><i class="fa-solid fa-trophy"></i> ASSIGNED TOPIC</span>
+            <div class="result-meta">
+              <span id="resultCategory" class="badge badge-category">Category</span>
+              <span id="resultDifficulty" class="badge badge-difficulty">Medium</span>
+            </div>
+          </div>
+          
+          <h2 id="resultTopicText" class="result-topic-text">Topic title will appear here</h2>
+          <p id="resultTopicDescription" class="result-topic-desc">Topic prompt & hint guidance.</p>
+
+          <div class="result-footer">
+            <div class="timing-info">
+              <i class="fa-regular fa-clock"></i>
+              <span>Prep: <strong id="prepTimeHint">1 min</strong> | Speech: <strong id="speechTimeHint">3 mins</strong></span>
+            </div>
+            
+            <div class="result-actions">
+              <button id="startTimerBtn" class="btn btn-primary">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span>Start Speech Timer</span>
+              </button>
+              <button id="copyTopicBtn" class="btn btn-outline" title="Copy topic text">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>SpeechSpark &copy; 2026 | Designed for Team Presentations, Impromptu Debates & Toastmaster Clubs</p>
+    </footer>
+  </div>
+
+  <!-- MODAL: Speech Timer Modal / Toastmaster Mode -->
+  <div id="timerModal" class="modal-overlay hidden">
+    <div class="modal-content glass-card timer-modal-content">
+      <button class="modal-close" id="closeTimerModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div class="timer-header">
+        <span id="timerTeamBadge" class="badge badge-team">Team Alpha</span>
+        <h3 id="timerTopicTitle">Speech Topic Title</h3>
+      </div>
+
+      <!-- Toastmaster Light Signal Indicator -->
+      <div class="toastmaster-signals">
+        <div id="sigGreen" class="signal-lamp green" title="Minimum Time Reached (Green)"></div>
+        <div id="sigYellow" class="signal-lamp yellow" title="Target Time Reached (Yellow)"></div>
+        <div id="sigRed" class="signal-lamp red" title="Maximum Time Reached (Red)"></div>
+      </div>
+
+      <!-- Timer Ring Display -->
+      <div class="timer-display-container">
+        <svg class="timer-svg" viewBox="0 0 200 200">
+          <circle class="timer-bg-circle" cx="100" cy="100" r="85"></circle>
+          <circle id="timerProgressCircle" class="timer-progress-circle" cx="100" cy="100" r="85"></circle>
+        </svg>
+        <div class="timer-text-overlay">
+          <div id="timerModeLabel" class="timer-mode-label">Prep Time</div>
+          <div id="timerDigits" class="timer-digits">01:00</div>
+          <div id="timerStatusMessage" class="timer-status">Get Ready!</div>
+        </div>
+      </div>
+
+      <!-- Timer Preset Selectors & Controls -->
+      <div class="timer-controls-area">
+        <div class="timer-preset-btns">
+          <button class="btn-preset active" data-prep="30" data-speech="60">1 Min Speech</button>
+          <button class="btn-preset" data-prep="60" data-speech="180">3 Min Speech</button>
+          <button class="btn-preset" data-prep="60" data-speech="300">5 Min Speech</button>
+        </div>
+
+        <div class="timer-action-buttons">
+          <button id="toggleTimerBtn" class="btn btn-primary btn-large">
+            <i class="fa-solid fa-play" id="timerPlayIcon"></i>
+            <span id="timerPlayText">Start Prep</span>
+          </button>
+          <button id="skipPrepBtn" class="btn btn-secondary">
+            <i class="fa-solid fa-forward-step"></i>
+            <span>Start Speech</span>
+          </button>
+          <button id="resetTimerBtn" class="btn btn-outline">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Teams Management -->
+  <div id="teamsModal" class="modal-overlay hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-users"></i> Manage Teams</h2>
+        <button class="modal-close" id="closeTeamsModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="add-team-form">
+          <input type="text" id="newTeamInput" class="custom-input" placeholder="Enter team name (e.g. Cyber Ninjas)...">
+          <button id="createNewTeamBtn" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Add Team
+          </button>
+        </div>
+
+        <div class="teams-list-container">
+          <ul id="teamsList" class="teams-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Topics Management -->
+  <div id="topicsModal" class="modal-overlay hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-folder-plus"></i> Manage Custom Topics</h2>
+        <button class="modal-close" id="closeTopicsModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="addCustomTopicForm" class="topic-form">
+          <div class="form-row">
+            <input type="text" id="customTopicTitle" class="custom-input" placeholder="Topic title or question..." required>
+          </div>
+          <div class="form-row flex-row">
+            <select id="customTopicCategory" class="custom-select">
+              <option value="tech">💻 Technology</option>
+              <option value="debate">🗣️ Debate</option>
+              <option value="business">💼 Business</option>
+              <option value="creative">🎨 Creative</option>
+              <option value="fun">🎉 Fun</option>
+            </select>
+            <select id="customTopicDifficulty" class="custom-select">
+              <option value="Easy">🟢 Easy</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="Hard">🔴 Hard</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <textarea id="customTopicDesc" class="custom-textarea" placeholder="Optional context or hint guidelines..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            <i class="fa-solid fa-plus"></i> Add Speech Topic
+          </button>
+        </form>
+
+        <div class="custom-topics-list-section">
+          <h3>Your Custom Topics</h3>
+          <ul id="customTopicsList" class="custom-topics-list">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Full History -->
+  <div id="historyModal" class="modal-overlay hidden">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Assignment History Log</h2>
+        <button class="modal-close" id="closeHistoryModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="history-filter-bar">
+          <select id="historyTeamFilter" class="custom-select">
+            <option value="ALL">All Teams</option>
+          </select>
+          <button id="clearHistoryBtn" class="btn btn-danger-outline">
+            <i class="fa-solid fa-trash-can"></i> Clear History
+          </button>
+        </div>
+
+        <div class="history-table-container">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Team</th>
+                <th>Topic</th>
+                <th>Category</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
